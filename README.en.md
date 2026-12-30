@@ -18,7 +18,7 @@ For manual installation on macOS, extract the [release ZIP](https://github.com/X
 
 ## Behavior and privacy
 
-- Chips hide while you type or scroll up. Clear the text or scroll back down to restore them. Press Esc to dismiss the current suggestions.
+- Chips stay visible while you type. Clear the draft to enable them again. Scroll up to hide them, return to the bottom to show them, or press Esc to dismiss them.
 - This independent extension **appends a short Chinese instruction to outgoing chat input**. Your current model generates the suggestions in the same response. The extension reads the rendered conversation and displays matching suggestions as buttons. See [main.js](main.js) for the exact instruction.
 - The extension makes no separate model request, reads no API keys and runs no background service. Your existing provider still processes the added text. The instruction and suggestions consume tokens and can appear in history, exports or other clients.
 - The model may skip suggestions or leave visible markup. Some structured requests and slash commands are skipped. For exact output, disable the extension and reload. Desktop UI changes may affect rendering.

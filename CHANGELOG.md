@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3
+
+- 打字时保留四条气泡，清空草稿后恢复点击。
+- Keep suggestions visible while typing and re-enable them when the draft is cleared.
+
 ## 1.0.2
 
 - 修复同一轮中追加消息时，第二条及后续消息显示续问提示词的问题。

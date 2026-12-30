@@ -20,7 +20,8 @@ codexPlus.extension(ctx => {
     .next-chips button{font:500 13px/1.45 system-ui;color:inherit;cursor:pointer;max-width:100%;overflow-wrap:anywhere;text-align:left;
       padding:5px 12px;border-radius:20px;border:1px solid color-mix(in srgb,currentColor 13%,transparent);
       background:color-mix(in srgb,currentColor 5%,transparent)}
-    .next-chips button:is(:hover,:focus-visible){background:color-mix(in srgb,currentColor 13%,transparent)}
+    .next-chips button:disabled{cursor:default;opacity:.7}
+    .next-chips button:enabled:is(:hover,:focus-visible){background:color-mix(in srgb,currentColor 13%,transparent)}
   `;
   document.head.append(style);
   ctx.on('dispose', () => {
@@ -55,8 +56,9 @@ codexPlus.extension(ctx => {
         items = suggestions(p);
         if (items.length && !p.hasAttribute('data-next-hidden')) p.setAttribute('data-next-hidden','');
       }
-      const visible = items.length && editor && !editor.textContent.trim() && !dismissed.has(p);
-      const key = visible ? JSON.stringify(items) : '';
+      const visible = items.length && editor && !dismissed.has(p);
+      const hasDraft = !!editor?.textContent.trim();
+      const key = visible ? JSON.stringify([items, hasDraft]) : '';
       if (box.dataset.items === key && box.source === p && box.editor === editor) continue;
       box.source = p;
       box.editor = editor;
@@ -67,6 +69,7 @@ codexPlus.extension(ctx => {
         if (index % 2 === 0) box.append(document.createElement('div'));
         const button = document.createElement('button');
         button.type = 'button';
+        button.disabled = hasDraft;
         button.textContent = item;
         button.onclick = () => {
           if (!button.isConnected || !p.isConnected || !editor.isConnected || editor.textContent.trim()) return;

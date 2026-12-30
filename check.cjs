@@ -1,12 +1,12 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-let request, parse, scan;
+let request, parse, scan, render;
 const notes = [];
 const source = fs.readFileSync(__dirname+'/main.js','utf8');
 vm.runInNewContext(source, {
-  codexPlus:{extension:fn=>fn({intercept:(_,fn)=>request=fn,on(){},registerSlot(){},onScan:fn=>scan=fn,listen(){}})},
-  document:{createElement:()=>({dataset:{}}), head:{append(){}},querySelectorAll:()=>notes}
+  codexPlus:{extension:fn=>fn({intercept:(_,fn)=>request=fn,on(){},registerSlot:slot=>render=slot.render,onScan:fn=>scan=fn,listen(){}})},
+  document:{createElement:()=>({dataset:{},children:[],append(el){this.children.push(el);this.lastElementChild=el},replaceChildren(){this.children=[]}}), head:{append(){}},querySelectorAll:()=>notes}
 });
 // One turn can contain the initial message and multiple follow-ups.
 const hint=request({method:'turn/start',params:{input:[{type:'text',text:'你好'}]}},v=>v).params.input.at(-1).text.trim();
@@ -15,6 +15,18 @@ for (const textContent of [hint,hint,'正文 '+hint]) {
 }
 scan();
 assert.deepEqual(notes.map(n=>n.hidden),[true,true,false]);
+const editor={textContent:''};
+const paragraph={textContent:'〔续问〕甲｜乙｜丙｜丁',querySelector:()=>null,hasAttribute:()=>true};
+const root={querySelector:()=>editor,querySelectorAll:()=>[{querySelector:()=>paragraph}]};
+let chips;
+render({container:{append(el){chips=el;el.isConnected=true;el.closest=()=>root}}});
+for (const text of ['', '帮我', '帮我检查', '']) {
+  editor.textContent=text;
+  scan();
+  const buttons=chips.children.flatMap(row=>row.children);
+  assert.deepEqual(buttons.map(b=>b.textContent),['甲','乙','丙','丁']);
+  assert.ok(buttons.every(b=>!!b.disabled===!!text));
+}
 parse=vm.runInNewContext('('+source.slice(source.indexOf('function suggestions'),source.indexOf('function syncScroll')).trim()+'\n)');
 const scroll=vm.runInNewContext('('+source.slice(source.indexOf('function syncScroll'),source.indexOf('function scan')).trim()+')');
 const box={inert:false};
