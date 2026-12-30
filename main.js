@@ -39,6 +39,10 @@ codexPlus.extension(ctx => {
     if (box.inert !== away) box.inert = away;
   }
   function scan() {
+    // Follow-ups can share a turn, including in cached chats without a mounted composer.
+    for (const note of document.querySelectorAll('[data-turn-key] [data-markdown-text-tone="user-message"] > p:last-child:not([data-next-hidden])')) {
+      if (note.textContent.trim() === hint) note.setAttribute('data-next-hidden','');
+    }
     for (const box of hosts) {
       const root = box.closest('[data-mcp-app-scroll-host]');
       const editor = root?.querySelector('.ProseMirror[data-composer-markdown]');
@@ -47,8 +51,6 @@ codexPlus.extension(ctx => {
       const turns = root.querySelectorAll('[data-turn-key]');
       let p, items = [];
       for (const turn of turns) {
-        const note = turn.querySelector('[data-markdown-text-tone="user-message"] > p:last-child');
-        if (note && !note.hasAttribute('data-next-hidden') && note.textContent.trim() === hint) note.setAttribute('data-next-hidden','');
         p = turn.querySelector('[data-final-response="true"] [data-markdown-text-style="assistant-message"] > p:last-child');
         items = suggestions(p);
         if (items.length && !p.hasAttribute('data-next-hidden')) p.setAttribute('data-next-hidden','');

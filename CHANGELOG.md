@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- 修复同一轮中追加消息时，第二条及后续消息显示续问提示词的问题。
+- Hide the extension hint on every follow-up within a shared turn.
+
 ## 1.0.1
 
 - 上翻历史消息时隐藏气泡并禁用点击，回到底部恢复，避免遮挡正文。

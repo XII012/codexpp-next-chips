@@ -1,12 +1,20 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-let request, parse;
+let request, parse, scan;
+const notes = [];
 const source = fs.readFileSync(__dirname+'/main.js','utf8');
 vm.runInNewContext(source, {
-  codexPlus:{extension:fn=>fn({intercept:(_,fn)=>request=fn,on(){},registerSlot(){},onScan(){},listen(){}})},
-  document:{createElement:()=>({dataset:{}}), head:{append(){}}}
+  codexPlus:{extension:fn=>fn({intercept:(_,fn)=>request=fn,on(){},registerSlot(){},onScan:fn=>scan=fn,listen(){}})},
+  document:{createElement:()=>({dataset:{}}), head:{append(){}},querySelectorAll:()=>notes}
 });
+// One turn can contain the initial message and multiple follow-ups.
+const hint=request({method:'turn/start',params:{input:[{type:'text',text:'你好'}]}},v=>v).params.input.at(-1).text.trim();
+for (const textContent of [hint,hint,'正文 '+hint]) {
+  notes.push({textContent,hidden:false,hasAttribute(){return this.hidden},setAttribute(key){this.hidden=key==='data-next-hidden'}});
+}
+scan();
+assert.deepEqual(notes.map(n=>n.hidden),[true,true,false]);
 parse=vm.runInNewContext('('+source.slice(source.indexOf('function suggestions'),source.indexOf('function syncScroll')).trim()+'\n)');
 const scroll=vm.runInNewContext('('+source.slice(source.indexOf('function syncScroll'),source.indexOf('function scan')).trim()+')');
 const box={inert:false};
