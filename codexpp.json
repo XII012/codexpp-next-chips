@@ -1,0 +1,17 @@
+{
+  "id": "next-chips",
+  "name": "下一步气泡",
+  "version": "1.0.1",
+  "description": "同轮生成四条建议，点击只填入空草稿。不调用独立模型。",
+  "engines": {
+    "codexpp": 1
+  },
+  "renderer": [
+    "main.js"
+  ],
+  "author": "XII012",
+  "repository": "XII012/codexpp-next-chips",
+  "homepage": "https://github.com/XII012/codexpp-next-chips",
+  "license": "MIT",
+  "preview": "assets/preview.png"
+}
